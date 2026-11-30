@@ -9,8 +9,21 @@
 แพ็กเกจนี้เป็น fork ของ [pichxyaponn/tw-angpao](https://github.com/pichxyaponn/tw-angpao) และแจกจ่ายเป็นไฟล์ tarball ใน [GitHub Releases](https://github.com/srkdragon/tw-angpao/releases) แทน npm
 
 ```bash
-bun add https://github.com/srkdragon/tw-angpao/releases/download/v3.0.0/srkdragon-tw-angpao-3.0.0.tgz
+bun add https://github.com/srkdragon/tw-angpao/releases/download/v4.0.0/srkdragon-tw-angpao-4.0.0.tgz
 ```
+
+### ต้องมี Python และ curl_cffi
+
+ทุก request ไปยัง TrueMoney ส่งผ่าน [curl_cffi](https://github.com/lexiforest/curl_cffi) ที่ตรึง target `chrome146` ไว้ จึงได้ TLS (JA3/JA4) และ HTTP/2 fingerprint เดียวกับ Chrome 146 แบบ byte ต่อ byte ส่วน header ใช้ชุด navigation/XHR ของ Chrome รุ่นเดียวกันและเรียงลำดับเหมือนกัน ลำดับ request ก็เลียนแบบหน้า gift ของจริง คือเปิดหน้า `/campaign/?v=` เรียก `configuration` และ `verify` แล้วจึง `redeem`
+
+ติดตั้ง Python 3.10 ขึ้นไป แล้วติดตั้ง curl_cffi รุ่นที่ตรึงไว้ (แพ็กเกจจะไม่ยอมทำงานกับรุ่นอื่น เพราะ fingerprint อาจเปลี่ยน):
+
+```bash
+python -m venv .venv
+.venv/bin/pip install curl_cffi==0.17.0   # Windows: .venv\Scripts\pip
+```
+
+แล้วตั้ง `TWA_PYTHON` ให้ชี้ไปที่ Python ตัวนั้น (ค่าเริ่มต้นคือ `python3` หรือ `python` บน Windows) หรือส่ง `TWAngpao("TWA", { python })` ก็ได้ ใช้ `checkBrowserTransport()` ตรวจตอนเริ่มระบบได้โดยไม่ส่ง request ใดๆ ออกไป
 
 ## ตัวอย่างการใช้งาน:
 
@@ -159,7 +172,9 @@ host:port/redeem
 | INVALID_VOUCHER_CODE  | voucher code/link ว่างหรือแกะ code ไม่ได้        |
 | HTTP_ERROR_UNKNOWN    | API ปลายทางตอบกลับไม่สำเร็จ (response ไม่ ok)    |
 | INVALID_JSON_RESPONSE | API ตอบกลับมาไม่ใช่ JSON ที่ถูกต้อง              |
-| NETWORK_ERROR         | error ที่ไม่คาดคิด/เชื่อมต่อปลายทางไม่ได้        |
+| NETWORK_ERROR         | error ที่ไม่คาดคิด/เชื่อมต่อปลายทางไม่ได้ (อาจส่ง request ไปแล้ว) |
+| TRANSPORT_UNAVAILABLE | เริ่ม Python/curl_cffi ไม่ได้ ยังไม่มี request ใดถูกส่งออกไป |
+| BOT_CHALLENGED        | Cloudflare ส่ง challenge กลับมาแทนคำตอบจริง หยุดก่อน redeem ซองจึงยังไม่ถูกใช้ |
 
 ## Config
 
@@ -168,6 +183,14 @@ host:port/redeem
 ตั้งชื่อให้ Decorate method ได้:
 
 เช่น `TWAngpao("TWA")` จะ Decorate Context ด้วย `Context.TWA` และ TypeScript จะรู้จักชื่อนี้ใน handler โดยตรง (ค่าเริ่มต้นคือ `TWA`)
+
+### options
+
+`TWAngpao("TWA", { python, timeoutMs, transport })`
+
+- `python`: path ของ Python ที่ติดตั้ง curl_cffi แล้ว (แทน `TWA_PYTHON`)
+- `timeoutMs`: เวลาสูงสุดของการเยี่ยมชมหนึ่งครั้ง รวมเวลาเริ่ม Python (ค่าเริ่มต้น 20000)
+- `transport`: แทนที่ตัวส่ง request ทั้งหมด ใช้สำหรับเทสต์
 
 ## Support
 

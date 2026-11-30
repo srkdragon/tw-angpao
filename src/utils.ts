@@ -24,22 +24,11 @@ export function isValidThaiPhoneNumber(phoneNumber: Readonly<string>): boolean {
   return thaiPhoneNumberRegex.test(cleanedNumber);
 }
 
-// --- API Request Function ---
-export async function makeApiRequest(
-  url: Readonly<string>,
-  body: Readonly<{
-    mobile: string;
-    voucher_hash: string;
-  }>
-): Promise<Response> {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json"
-    },
-    body: JSON.stringify(body)
-  });
-  return response;
+// The gift page posts the mobile as bare digits; a +66 number is sent in its
+// local 0-prefixed form, the shape that page's own input produces.
+export function localMobileNumber(phoneNumber: Readonly<string>): string {
+  const digits = phoneNumber.replace(/[^\d]/g, "");
+  return digits.startsWith("66") && digits.length === 11 ? `0${digits.substring(2)}` : digits;
 }
 
 // --- Response Shape Guards ---
