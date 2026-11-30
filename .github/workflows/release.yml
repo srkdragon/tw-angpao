@@ -27,6 +27,17 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The curl_cffi bridge: every TrueMoney request leaves through it.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          echo "TWA_PYTHON=$PWD/.venv/bin/python" >> "$GITHUB_ENV"
+
       - name: Verify tag matches package.json version
         run: |
           PKG_VERSION=$(node -p "require('./package.json').version")
