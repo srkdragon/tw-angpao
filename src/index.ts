@@ -1,6 +1,6 @@
 // src/index.ts
 
-import { Elysia } from "elysia";
+import { Elysia, type UnwrapSchema } from "elysia";
 import type { shape, ApiResponse, RedeemVoucher } from "./type";
 import { ApiError, JsonParseError, NetworkError, ValidationError } from "./error.class";
 import {
@@ -40,7 +40,7 @@ async function redeemVoucher({
   const body = {
     mobile: cleanedPhoneNumber,
     voucher_hash: validVoucherCode
-  } satisfies typeof shape.static;
+  } satisfies UnwrapSchema<typeof shape>;
 
   try {
     const response = await makeApiRequest(url, body);
@@ -72,7 +72,9 @@ async function redeemVoucher({
   }
 }
 
-export const TWAngpao = (name: string = "TWA") => {
+// `const Name` keeps the decorator name literal, so `.use(TWAngpao("TWA"))`
+// types `TWA` in every handler instead of an anonymous string index.
+export const TWAngpao = <const Name extends string = "TWA">(name: Name = "TWA" as Name) => {
   return new Elysia({ name: "tw-angpao", seed: name }).decorate(name, {
     async redeem(phoneNumber: string, voucherCode: string) {
       return redeemVoucher({

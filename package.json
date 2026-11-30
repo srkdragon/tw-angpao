@@ -33,6 +33,7 @@
     "test": "bun test && npm run test:node",
     "test:node": "npm install --prefix ./test/node/cjs/ && npm install --prefix ./test/node/esm/ && node ./test/node/cjs/index.js && node ./test/node/esm/index.js",
     "build": "bun build.ts",
+    "typecheck": "tsc --noEmit",
     "release": "bun run build && bun publish --access public",
     "lint": "oxlint src/",
     "lint:fix": "oxlint src/ --fix"
@@ -53,17 +54,19 @@
     "@types/bun": "latest",
     "@typescript-eslint/eslint-plugin": "^8.68.0",
     "@typescript-eslint/parser": "^8.68.0",
-    "elysia": "^1.4.30",
+    "elysia": "2.0.0-rc.6",
     "eslint": "^10.9.1",
     "globals": "^17.11.0",
     "oxlint": "^1.80.0",
     "tsup": "^8.5.1"
   },
   "peerDependencies": {
-    "elysia": "^1.4.0",
-    "typescript": "^6.0.3"
+    "elysia": ">= 2.0.0-rc.0",
+    "typescript": ">= 5.7.0"
   },
-  "dependencies": {
-    "@sinclair/typebox": "^0.34.52"
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
   }
 }

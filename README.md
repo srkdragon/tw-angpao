@@ -1,6 +1,8 @@
 # tw-angpao
 
-ระบบรับเงินจาก Truewallet (ซองอั่งเปา) ด้วย [ElysiaJS](https://elysiajs.com/)
+ระบบรับเงินจาก Truewallet (ซองอั่งเปา) ด้วย [ElysiaJS](https://next.elysiajs.com/) 2
+
+ต้องใช้ `elysia` 2.0.0-rc.0 ขึ้นไป (สำหรับ Elysia 1.x ให้ใช้ `@pichxyaponn/tw-angpao` 2.x)
 
 ## ติดตั้ง:
 
@@ -46,6 +48,13 @@ const app = new Elysia()
   .use(TWAngpao("TWA"))
   .post(
     "/redeem",
+    {
+      body: "redeem.body",
+      response: {
+        400: "redeem.error",
+        500: "redeem.error"
+      }
+    },
     async ({ body, TWA, status }) => {
       const response = await TWA.redeem(body.phoneNumber, body.voucherCode);
 
@@ -63,13 +72,6 @@ const app = new Elysia()
 
       // Success (200) — already shaped as { status: { code, message, data } }
       return response;
-    },
-    {
-      body: "redeem.body",
-      response: {
-        400: "redeem.error",
-        500: "redeem.error"
-      }
     }
   )
   .listen(3000);
@@ -165,7 +167,7 @@ host:port/redeem
 
 ตั้งชื่อให้ Decorate method ได้:
 
-เช่น TWA จะ Decorate Context ด้วย Context.TWA
+เช่น `TWAngpao("TWA")` จะ Decorate Context ด้วย `Context.TWA` และ TypeScript จะรู้จักชื่อนี้ใน handler โดยตรง (ค่าเริ่มต้นคือ `TWA`)
 
 ## Support
 
