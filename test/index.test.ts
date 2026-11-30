@@ -26,49 +26,52 @@ const post = (path: string, body = {}) =>
     body: JSON.stringify(body)
   });
 
+const createApp = () =>
+  new Elysia().use(TWAngpao()).post(
+    "/redeem",
+    {
+      body: t.Object({
+        phoneNumber: t.String(),
+        voucherCode: t.String()
+      })
+    },
+    async ({ body, TWA, set }) => {
+      try {
+        const response = await TWA.redeem(body.phoneNumber, body.voucherCode);
+
+        if (response.status.code === "SUCCESS") {
+          set.status = 200;
+        } else if (
+          (response.status.code as string).startsWith("HTTP_ERROR_") ||
+          (response.status.code as string).startsWith("NETWORK_ERROR") ||
+          (response.status.code as string).length === 0 ||
+          response.status.code === "INVALID_JSON_RESPONSE"
+        ) {
+          set.status = 500;
+        } else {
+          set.status = 400; // Bad Request
+        }
+
+        return response;
+      } catch (error: any) {
+        set.status = 500; // Handle custom errors
+        return {
+          status: {
+            code: error.code ?? "INTERNAL_SERVER_ERROR",
+            message: error.message ?? "An unexpected error occurred.",
+            ...(error.cause && { error: error.cause })
+          }
+        };
+      }
+    }
+  );
+
 describe("TW Angpao Plugin", () => {
-  let app: Elysia;
+  let app: ReturnType<typeof createApp>;
 
   beforeEach(() => {
     mockFetch.mockReset();
-    app = new Elysia().use(TWAngpao()).post(
-      "/redeem",
-      async ({ body, TWA, set }) => {
-        try {
-          const response = await TWA.redeem(body.phoneNumber, body.voucherCode);
-
-          if (response.status.code === "SUCCESS") {
-            set.status = 200;
-          } else if (
-            (response.status.code as string).startsWith("HTTP_ERROR_") ||
-            (response.status.code as string).startsWith("NETWORK_ERROR") ||
-            (response.status.code as string).length === 0 ||
-            response.status.code === "INVALID_JSON_RESPONSE"
-          ) {
-            set.status = 500;
-          } else {
-            set.status = 400; // Bad Request
-          }
-
-          return response;
-        } catch (error: any) {
-          set.status = 500; // Handle custom errors
-          return {
-            status: {
-              code: error.code ?? "INTERNAL_SERVER_ERROR",
-              message: error.message ?? "An unexpected error occurred.",
-              ...(error.cause && { error: error.cause })
-            }
-          };
-        }
-      },
-      {
-        body: t.Object({
-          phoneNumber: t.String(),
-          voucherCode: t.String()
-        })
-      }
-    );
+    app = createApp();
   });
 
   it("should return an error for an invalid phone number", async () => {
@@ -115,7 +118,9 @@ describe("TW Angpao Plugin", () => {
   it("should redeem successfully", async () => {
     mockFetch.mockResolvedValue(new Response(JSON.stringify(successBody), { status: 200 }));
 
-    const response = await app.handle(post("/redeem", { phoneNumber: "0812345678", voucherCode: "ABCDEF" }));
+    const response = await app.handle(
+      post("/redeem", { phoneNumber: "0812345678", voucherCode: "ABCDEF" })
+    );
     const result = await response.json();
 
     expect(response.status).toBe(200);
@@ -127,7 +132,9 @@ describe("TW Angpao Plugin", () => {
   it("should return HTTP_ERROR_UNKNOWN when the API responds non-OK without a JSON body", async () => {
     mockFetch.mockResolvedValue(new Response("Internal Server Error", { status: 500 }));
 
-    const response = await app.handle(post("/redeem", { phoneNumber: "0812345678", voucherCode: "ABCDEF" }));
+    const response = await app.handle(
+      post("/redeem", { phoneNumber: "0812345678", voucherCode: "ABCDEF" })
+    );
     const result = await response.json();
 
     expect(response.status).toBe(500);
@@ -137,7 +144,9 @@ describe("TW Angpao Plugin", () => {
   it("should return INVALID_JSON_RESPONSE when the API responds OK with invalid JSON", async () => {
     mockFetch.mockResolvedValue(new Response("this is not json{", { status: 200 }));
 
-    const response = await app.handle(post("/redeem", { phoneNumber: "0812345678", voucherCode: "ABCDEF" }));
+    const response = await app.handle(
+      post("/redeem", { phoneNumber: "0812345678", voucherCode: "ABCDEF" })
+    );
     const result = await response.json();
 
     expect(response.status).toBe(500);
@@ -148,7 +157,9 @@ describe("TW Angpao Plugin", () => {
     const errSpy = spyOn(console, "error").mockImplementation(() => {});
     mockFetch.mockRejectedValue(new Error("network down"));
 
-    const response = await app.handle(post("/redeem", { phoneNumber: "0812345678", voucherCode: "ABCDEF" }));
+    const response = await app.handle(
+      post("/redeem", { phoneNumber: "0812345678", voucherCode: "ABCDEF" })
+    );
     const result = await response.json();
 
     expect(response.status).toBe(500);
@@ -159,7 +170,9 @@ describe("TW Angpao Plugin", () => {
   it("should accept a +66 / separated phone number and call the API", async () => {
     mockFetch.mockResolvedValue(new Response(JSON.stringify(successBody), { status: 200 }));
 
-    const response = await app.handle(post("/redeem", { phoneNumber: "+66 81-234-5678", voucherCode: "ABCDEF" }));
+    const response = await app.handle(
+      post("/redeem", { phoneNumber: "+66 81-234-5678", voucherCode: "ABCDEF" })
+    );
 
     expect(response.status).toBe(200);
     expect(mockFetch).toHaveBeenCalledTimes(1);
@@ -178,6 +191,17 @@ describe("TW Angpao Plugin", () => {
     expect(response.status).toBe(200);
     const calledUrl = String(mockFetch.mock.calls[0][0]);
     expect(calledUrl).toContain("/vouchers/ABC123XYZ/redeem");
+  });
+
+  it("decorates and types only the name it was given", async () => {
+    const named = new Elysia().use(TWAngpao("wallet")).get("/probe", (context) => {
+      // @ts-expect-error the default name is not decorated when another is given
+      void context.TWA;
+      return typeof context.wallet.redeem;
+    });
+
+    const response = await named.handle(new Request("http://localhost/probe"));
+    expect(await response.text()).toBe("function");
   });
 });
 

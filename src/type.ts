@@ -1,6 +1,6 @@
 // src/type.ts
 
-import { Type as t } from "@sinclair/typebox";
+import { t } from "elysia";
 
 export interface RedeemVoucher {
   phoneNumber: string;
