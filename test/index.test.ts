@@ -2,11 +2,12 @@
 import { Elysia, t } from "elysia";
 import { TWAngpao } from "../src";
 import { getValidVoucherCode, isValidThaiPhoneNumber } from "../src/utils";
-import { describe, expect, it, beforeEach, mock, spyOn } from "bun:test";
+import { describe, expect, it, beforeEach, spyOn } from "bun:test";
 
 // --- Mock fetch ---
-const mockFetch = mock(globalThis.fetch);
-globalThis.fetch = Object.assign(mockFetch, { preconnect: () => {} });
+// spyOn keeps fetch's own properties (such as the read-only `preconnect`)
+// while replacing the call itself.
+const mockFetch = spyOn(globalThis, "fetch");
 
 const successBody = {
   status: {
