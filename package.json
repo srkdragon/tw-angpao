@@ -1,7 +1,7 @@
 {
   "name": "@srkdragon/tw-angpao",
   "description": "ระบบรับเงินจาก Truewallet (ซองอั่งเปา) ด้วย ElysiaJS",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "author": {
     "name": "pichxyaponn",
     "url": "https://github.com/pichxyaponn",
@@ -13,6 +13,7 @@
   },
   "files": [
     "dist",
+    "requirements.txt",
     "package.json",
     "LICENSE",
     "README.md"
