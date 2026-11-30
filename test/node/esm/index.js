@@ -2,7 +2,7 @@ if ("Bun" in globalThis) {
   throw new Error("❌ Use Node.js to run this test!");
 }
 
-import { TWAngpao } from "@pichxyaponn/tw-angpao";
+import { TWAngpao } from "@srkdragon/tw-angpao";
 
 if (typeof TWAngpao !== "function") {
   throw new Error("❌ ESM Node.js failed");

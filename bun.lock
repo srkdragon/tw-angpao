@@ -16,9 +16,12 @@
         "tsup": "^8.5.1",
       },
       "peerDependencies": {
-        "elysia": "^1.4.0",
-        "typescript": "^6.0.3",
+        "elysia": ">= 2.0.0-rc.0",
+        "typescript": ">= 5.7.0",
       },
+      "optionalPeers": [
+        "typescript",
+      ],
     },
   },
   "packages": {

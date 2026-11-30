@@ -2,7 +2,7 @@ if ("Bun" in globalThis) {
   throw new Error("❌ Use Node.js to run this test!");
 }
 
-const { TWAngpao } = require("@pichxyaponn/tw-angpao");
+const { TWAngpao } = require("@srkdragon/tw-angpao");
 
 if (typeof TWAngpao !== "function") {
   throw new Error("❌ CommonJS Node.js failed");
