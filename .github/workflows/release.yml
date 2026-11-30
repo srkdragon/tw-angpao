@@ -1,18 +1,18 @@
 name: Release
 
-# Publishes to npm when a version tag is pushed, e.g. `git push origin v1.3.0`.
-# A tag with a prerelease segment (e.g. v2.0.0-exp.0) publishes under the
-# `next` dist-tag so it never overwrites `latest`.
+# Builds the package when a version tag is pushed (e.g. `git push origin v3.0.0`)
+# and attaches the `npm pack` tarball to a GitHub Release. Consumers install
+# that tarball URL; nothing is published to npm. A tag with a prerelease
+# segment (e.g. v3.1.0-rc.0) is marked as a prerelease.
 on:
   push:
     tags: ["v*"]
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      id-token: write # required for npm provenance
+      contents: write # create the release and upload its asset
     steps:
       - uses: actions/checkout@v4
 
@@ -23,7 +23,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -40,20 +39,24 @@ jobs:
       - name: Test
         run: bun test
 
+      - name: Typecheck
+        run: bun run typecheck
+
       - name: Build
         run: bun run build
 
       - name: Node CJS/ESM smoke tests
         run: npm run test:node
 
-      - name: Publish to npm
-        run: |
-          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
-            echo "Prerelease ${GITHUB_REF_NAME} -> dist-tag 'next'"
-            npm publish --access public --tag next --provenance
-          else
-            echo "Stable ${GITHUB_REF_NAME} -> dist-tag 'latest'"
-            npm publish --access public --provenance
-          fi
+      - name: Pack
+        id: pack
+        run: echo "file=$(npm pack --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRERELEASE=""
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then PRERELEASE="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" "${{ steps.pack.outputs.file }}" \
+            --title "$GITHUB_REF_NAME" --generate-notes --verify-tag $PRERELEASE

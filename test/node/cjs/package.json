@@ -1,6 +1,6 @@
 {
     "type": "commonjs",
     "dependencies": {
-        "@pichxyaponn/tw-angpao": "../../.."
+        "@srkdragon/tw-angpao": "../../.."
     }
 }

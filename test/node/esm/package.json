@@ -1,6 +1,6 @@
 {
     "type": "module",
     "dependencies": {
-        "@pichxyaponn/tw-angpao": "../../.."
+        "@srkdragon/tw-angpao": "../../.."
     }
 }

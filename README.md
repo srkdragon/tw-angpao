@@ -6,10 +6,10 @@
 
 ## ติดตั้ง:
 
+แพ็กเกจนี้เป็น fork ของ [pichxyaponn/tw-angpao](https://github.com/pichxyaponn/tw-angpao) และแจกจ่ายเป็นไฟล์ tarball ใน [GitHub Releases](https://github.com/srkdragon/tw-angpao/releases) แทน npm
+
 ```bash
-bun add @pichxyaponn/tw-angpao
-# หรือ
-npm install @pichxyaponn/tw-angpao
+bun add https://github.com/srkdragon/tw-angpao/releases/download/v3.0.0/srkdragon-tw-angpao-3.0.0.tgz
 ```
 
 ## ตัวอย่างการใช้งาน:
@@ -18,7 +18,7 @@ npm install @pichxyaponn/tw-angpao
 
 ```typescript
 import { Elysia, t } from "elysia";
-import { TWAngpao } from "@pichxyaponn/tw-angpao";
+import { TWAngpao } from "@srkdragon/tw-angpao";
 
 // Reusable validation models — a single source of truth for both
 // runtime validation and TypeScript types.
@@ -175,4 +175,4 @@ host:port/redeem
 
 ### Issues
 
-มีปัญหาหรือฟีเจอร์ที่อยากให้เพิ่ม แจ้งได้ที่ [หน้า Issues](https://github.com/pichxyaponn/tw-angpao/issues)
+มีปัญหาหรือฟีเจอร์ที่อยากให้เพิ่ม ส่งได้ที่ [หน้า Pull Requests](https://github.com/srkdragon/tw-angpao/pulls)
