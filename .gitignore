@@ -7,3 +7,6 @@ dist
 production
 
 build
+
+.venv
+__pycache__

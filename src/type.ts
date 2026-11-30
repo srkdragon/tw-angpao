@@ -64,7 +64,7 @@ export interface ApiResponseError {
 export type ApiResponse = Readonly<ApiResponseSuccess> | Readonly<ApiResponseError>;
 
 // --- Types ---
+// The redeem body exactly as the gift page sends it: the voucher is in the path.
 export const shape = t.Object({
-  mobile: t.String(),
-  voucher_hash: t.String()
+  mobile: t.String()
 });
